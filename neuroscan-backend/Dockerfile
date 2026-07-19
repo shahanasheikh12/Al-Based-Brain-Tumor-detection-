@@ -37,9 +37,10 @@ COPY . .
 RUN mkdir -p uploads/predictions uploads/reports
 
 # ── 5. Expose application port ────────────────────────────────────────────────
-EXPOSE 8000
+# Port 7860 = required by Hugging Face Spaces
+EXPOSE 7860
 
 # ── 6. Entrypoint ─────────────────────────────────────────────────────────────
 # Run Alembic migrations then start uvicorn.
 # In production on Render/Railway the DATABASE_URL env var will be injected.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 7860"]
