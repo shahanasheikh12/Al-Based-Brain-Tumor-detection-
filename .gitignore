@@ -1,64 +1,74 @@
-# ── Python / Backend ─────────────────────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────────
+# NeuroScan AI — .gitignore
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── Environment & Secrets ─────────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+*.env
+
+# ── Python ────────────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
-*.pyd
 .Python
 *.egg-info/
 dist/
 build/
-*.egg
 .eggs/
 
-# Virtual environments
+# ── Virtual Environments ──────────────────────────────────────────────────────
 .venv/
 venv/
 env/
 ENV/
 
-# ── Environment & Secrets ─────────────────────────────────────────────────────
-.env
-*.env.local
-
-# ── Database files ────────────────────────────────────────────────────────────
-*.db
-*.sqlite
-*.sqlite3
-test_temp.db
-test_auth_temp.db
-
-# ── AI Model weights (large binary files — download/train separately) ─────────
+# ── AI Model Weights (large binary files — download/train separately) ─────────
 neuroscan-backend/app/ai/models/*.h5
 neuroscan-backend/app/ai/models/*.keras
 neuroscan-backend/app/ai/models/*.pb
+neuroscan-backend/app/ai/models/*.tflite
 
-# ── Uploaded scan files & generated PDFs (runtime data) ──────────────────────
+# ── Uploaded Scan Files & Generated PDFs ─────────────────────────────────────
 neuroscan-backend/uploads/
 
-# ── Test / Coverage artifacts ─────────────────────────────────────────────────
-.pytest_cache/
-.coverage
-htmlcov/
-coverage.xml
+# ── Databases ─────────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
 
-# ── IDE / Editor ──────────────────────────────────────────────────────────────
+# ── Test Databases ────────────────────────────────────────────────────────────
+test_*.db
+test_*.sqlite
+
+# ── Coverage Reports ──────────────────────────────────────────────────────────
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# ── Alembic Cache ─────────────────────────────────────────────────────────────
+neuroscan-backend/alembic/__pycache__/
+neuroscan-backend/alembic/versions/__pycache__/
+
+# ── IDE & Editor ──────────────────────────────────────────────────────────────
 .vscode/
 .idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# ── OS files ──────────────────────────────────────────────────────────────────
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# ── Logs ─────────────────────────────────────────────────────────────────────
+# ── Logs ──────────────────────────────────────────────────────────────────────
 *.log
 logs/
 
-# ── Node (if added later) ─────────────────────────────────────────────────────
+# ── Node (if any tooling is added later) ─────────────────────────────────────
 node_modules/
 npm-debug.log*
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+# Keep docker-compose.yml and Dockerfile tracked — exclude runtime volumes
+docker-data/
