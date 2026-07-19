@@ -21,7 +21,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DEFAULT_TIMEOUT=120
+    PIP_DEFAULT_TIMEOUT=120 \
+    TF_CPP_MIN_LOG_LEVEL=3 \
+    TF_ENABLE_ONEDNN_OPTS=0 \
+    TF_FORCE_GPU_ALLOW_GROWTH=true \
+    MALLOC_TRIM_THRESHOLD_=100000
 
 WORKDIR /app
 
@@ -37,10 +41,10 @@ COPY . .
 RUN mkdir -p uploads/predictions uploads/reports
 
 # ── 5. Expose application port ────────────────────────────────────────────────
-# Port 7860 = required by Hugging Face Spaces
-EXPOSE 7860
+# Port 8000
+EXPOSE 8000
 
 # ── 6. Entrypoint ─────────────────────────────────────────────────────────────
 # Run Alembic migrations then start uvicorn.
 # In production on Render/Railway the DATABASE_URL env var will be injected.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 7860"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

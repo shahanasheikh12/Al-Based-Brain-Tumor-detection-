@@ -13,33 +13,13 @@ from app.routes.report_routes import router as report_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # --- STARTUP EVENT ---
-    # 1. Ensure file upload storage folder exists
+    # --- STARTUP ---
     os.makedirs(UPLOAD_DIR, exist_ok=True)
-    print(f"[OK] Upload directory verified/created at: {UPLOAD_DIR}")
-    
-    # 2. Pre-load/Warm up AI classification and Grad-CAM layers
-    print("Pre-warming AI classification backbone (EfficientNetB0)...")
-    try:
-        from app.ai.gradcam import get_grad_model
-        # This will trigger model file loading and layers mappings in memory
-        get_grad_model()
-        print("[SUCCESS] AI Classifier backbone loaded and warmed in memory.")
-    except Exception as e:
-        print(f"Warning: Could not warm up Classifier model during startup: {e}")
-        
-    # 3. Pre-load/Warm up AI U-Net segmentation layers
-    print("Pre-warming AI U-Net segmentation model...")
-    try:
-        from app.ai import segmentation
-        # Simply importing/accessing it triggers model loading
-        if segmentation.model is not None:
-            print("[SUCCESS] U-Net Segmentation model loaded and warmed in memory.")
-    except Exception as e:
-        print(f"Warning: Could not warm up U-Net model during startup: {e}")
-        
+    print(f"[OK] Upload directory ready at: {UPLOAD_DIR}")
+    # Models load lazily on first request to stay within free-tier RAM limits.
+    # Set TF_CPP_MIN_LOG_LEVEL=3 in env to suppress TF startup noise.
     yield
-    # --- SHUTDOWN EVENT ---
+    # --- SHUTDOWN ---
     pass
 
 app = FastAPI(
