@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Portal — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <!-- Load Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta" style="display: flex; align-items: center; gap: 16px;">
+        <span class="role-badge">Doctor / Radiologist</span>
+        <button id="btnLogout" class="btn btn-outline">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <main class="container dashboard-layout">
+    
+    <div class="dashboard-header">
+      <div>
+        <h2 id="welcomeTitle">Welcome, Doctor</h2>
+        <p>AI-Assisted MRI brain scan analysis & clinical predictions decision support</p>
+      </div>
+      <a href="upload.html" class="btn btn-primary">
+        <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        New Scan Analysis
+      </a>
+    </div>
+
+    <!-- Doctor Profile Box -->
+    <div class="welcome-box card" style="margin-bottom: 30px;">
+      <h3>Radiologist Professional Information</h3>
+      <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div>
+          <strong style="color: var(--navy);">Email Address:</strong>
+          <p id="userEmail" class="mono" style="margin-top: 4px;">Loading email...</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Medical Specialty:</strong>
+          <p id="userSpecialty" style="margin-top: 4px; font-weight: 600; color: var(--teal-dark);">Loading specialty...</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Portal Registration:</strong>
+          <p id="userCreated" style="margin-top: 4px;">Loading date...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert" style="display: none; margin-bottom: 24px;"></div>
+
+    <!-- Doctor Metrics Stats Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card card-warning">
+        <div class="metric-card-title">Pending Inferences</div>
+        <div class="metric-card-value" id="statPendingCount">0</div>
+        <div class="metric-card-subtext">Scans awaiting review</div>
+      </div>
+      <div class="metric-card card-primary">
+        <div class="metric-card-title">Diagnostics Total</div>
+        <div class="metric-card-value" id="statTotalCount">0</div>
+        <div class="metric-card-subtext">AI predictions executed</div>
+      </div>
+      <div class="metric-card card-success">
+        <div class="metric-card-title">System Sensitivity</div>
+        <div class="metric-card-value">97.4%</div>
+        <div class="metric-card-subtext">Validation dataset accuracy</div>
+      </div>
+    </div>
+
+    <!-- Pending Review Worklist Table -->
+    <h3 style="margin-bottom: 16px; color: var(--navy); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Pending Review Worklist Queue</h3>
+    <div class="table-container">
+      <table class="table-clinical" id="queueTable">
+        <thead>
+          <tr>
+            <th style="cursor: pointer;" data-sort="patient">Patient Name ⇅</th>
+            <th style="cursor: pointer;" data-sort="class">AI Predicted Class ⇅</th>
+            <th style="cursor: pointer;" data-sort="confidence">Confidence ⇅</th>
+            <th style="cursor: pointer;" data-sort="date">Upload Date ⇅</th>
+            <th>Clinical Action</th>
+          </tr>
+        </thead>
+        <tbody id="queueBody">
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+              Loading pending worklist queue...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Analytics Charts -->
+    <h3 style="margin-top: 40px; margin-bottom: 16px; color: var(--navy); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Diagnostics Analytics & Trends</h3>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Predictions by Class</h3>
+        <div class="chart-wrapper">
+          <canvas id="classChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Prediction Activity Trend</h3>
+        <div class="chart-wrapper">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Review Modal Overlay -->
+  <div id="reviewModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="color: var(--navy);">Verify AI Scan Analysis</h3>
+          <p id="modalPatientInfo" style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 4px;"></p>
+        </div>
+        <button id="btnModalClose" class="modal-close">
+          <svg style="width: 24px; height: 24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; max-width: 100%;">
+        
+        <!-- Left Column: Scan Multi-Layer Viewer -->
+        <div>
+          <div class="tab-group" id="modalTabGroup">
+            <button class="tab-btn active" data-tab="original">Original</button>
+            <button class="tab-btn" data-tab="segmentation" id="modalTabSegmentation">Segmentation</button>
+            <button class="tab-btn" data-tab="heatmap">Grad-CAM Heatmap</button>
+          </div>
+          <div class="viewer-container" style="margin-top: 12px; min-height: 280px; padding: 12px;">
+            <img id="modalViewerImage" src="" alt="Diagnostic scan review" style="max-height: 320px;">
+          </div>
+        </div>
+
+        <!-- Right Column: Verification Form -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <span class="metric-card-title" style="display: block; margin-bottom: 4px;">AI Prediction Result:</span>
+            <span id="modalPredictedClass" class="badge" style="font-size: 0.8125rem;">No Tumor</span>
+            <span id="modalConfidenceScore" class="mono" style="font-weight: 700; margin-left: 8px;">0%</span>
+          </div>
+
+          <form id="reviewForm">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--navy);">Radiologist Verdict</label>
+              <div style="display: flex; gap: 16px;">
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; font-size: 0.875rem;">
+                  <input type="radio" name="reviewStatus" value="confirmed" checked style="accent-color: var(--teal);">
+                  Confirm AI Suggestion
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; font-size: 0.875rem;">
+                  <input type="radio" name="reviewStatus" value="overridden" style="accent-color: var(--error);">
+                  Override AI Suggestion
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label for="reviewNotes" style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--navy);">Clinical Assessment Notes</label>
+              <textarea id="reviewNotes" class="form-control" rows="5" placeholder="Specify override reasons or visual diagnostic tissue confirmations..." required style="width: 100%; font-family: inherit; font-size: 0.875rem; border-radius: var(--border-radius-sm); padding: 10px; resize: none; border: 1px solid var(--border-color);"></textarea>
+            </div>
+          </form>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btnReviewCancel" class="btn btn-secondary" style="font-size: 0.8125rem; padding: 8px 16px;">Cancel</button>
+        <button id="btnReviewSubmit" class="btn btn-primary" style="font-size: 0.8125rem; padding: 8px 16px;">Submit Verification</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI. All clinical data are fully anonymized. For research use only.</p>
+      <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 8px; font-style: italic;">
+        Disclaimer: This AI-assisted prediction is a decision-support aid only and must be manually verified by a licensed clinician.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Include Doctor Scripting Module -->
+  <script type="module" src="js/dashboard-doctor.js"></script>
+
+</body>
+</html>

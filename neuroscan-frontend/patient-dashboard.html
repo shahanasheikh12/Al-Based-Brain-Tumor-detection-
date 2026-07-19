@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Portal — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta" style="display: flex; align-items: center; gap: 16px;">
+        <span class="role-badge">Patient</span>
+        <button id="btnLogout" class="btn btn-outline">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <main class="container dashboard-layout">
+    <div class="dashboard-header">
+      <div>
+        <h2 id="welcomeTitle">Welcome, Patient</h2>
+        <p>Your secure personal brain scan and predictions record</p>
+      </div>
+      <a href="upload.html" class="btn btn-primary">
+        <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        Upload New Scan
+      </a>
+    </div>
+
+    <!-- Patient Profile Summary Card -->
+    <div class="welcome-box card" style="margin-bottom: 30px;">
+      <h3>Personal Profile Information</h3>
+      <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div>
+          <strong style="color: var(--navy);">Email Address:</strong>
+          <p id="userEmail" class="mono" style="margin-top: 4px;">Loading email...</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Contact Phone:</strong>
+          <p id="userPhone" style="margin-top: 4px;">Loading phone...</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Registered On:</strong>
+          <p id="userCreated" style="margin-top: 4px;">Loading date...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert" style="display: none; margin-bottom: 24px;"></div>
+
+    <!-- Scans & Reports Section -->
+    <div style="margin-top: 10px;">
+      <h3 style="margin-bottom: 20px; color: var(--navy); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Your Diagnostic Scan Reports</h3>
+      
+      <div id="scansContainer" class="scan-grid">
+        <!-- Rendered dynamically by dashboard-patient.js -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+          Loading your MRI scans history...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI. All clinical data are fully anonymized. For research use only.</p>
+      <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 8px; font-style: italic;">
+        Disclaimer: This AI-assisted prediction is a decision-support aid only and must be manually verified by a licensed clinician.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Include Patient Scripting Module -->
+  <script type="module" src="js/dashboard-patient.js"></script>
+
+</body>
+</html>

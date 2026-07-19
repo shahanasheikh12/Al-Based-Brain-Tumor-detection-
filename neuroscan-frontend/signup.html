@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Custom inline transition for specialty container */
+    #specialtyGroup {
+      transition: max-height 0.25s ease-out, opacity 0.25s ease-out, margin 0.25s ease-out;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+    }
+    #specialtyGroup.visible {
+      max-height: 100px;
+      opacity: 1;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta">
+        <a href="login.html" class="btn btn-secondary">Log in</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Register Form Page -->
+  <main class="auth-page">
+    <div class="card auth-card">
+      <div class="auth-header">
+        <h2>Create an Account</h2>
+        <p>Join the NeuroScan AI clinical portal</p>
+      </div>
+
+      <!-- Alert Message Box -->
+      <div id="alertBox" class="alert"></div>
+
+      <form id="signupForm">
+        <!-- Name -->
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" class="form-control" placeholder="Dr. Sarah Jenkins" required>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="sarah.jenkins@hospital.org" required>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" minlength="6" required>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" class="form-control" placeholder="+1 (555) 019-2834">
+        </div>
+
+        <!-- Role Selection -->
+        <div class="form-group">
+          <label for="role">User Role</label>
+          <select id="role" class="form-control" required>
+            <option value="" disabled selected>Select your portal role...</option>
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor / Radiologist</option>
+          </select>
+        </div>
+
+        <!-- Doctor Specialty (Conditionally Shown) -->
+        <div id="specialtyGroup" class="form-group">
+          <label for="specialty">Medical Specialty</label>
+          <input type="text" id="specialty" class="form-control" placeholder="e.g. Neuroradiology, Oncology">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Log in here</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { signup, login } from './js/auth.js';
+
+    const roleSelect = document.getElementById('role');
+    const specialtyGroup = document.getElementById('specialtyGroup');
+    const specialtyInput = document.getElementById('specialty');
+    const signupForm = document.getElementById('signupForm');
+    const alertBox = document.getElementById('alertBox');
+
+    // Dynamic visibility of medical specialty for doctors
+    roleSelect.addEventListener('change', () => {
+      if (roleSelect.value === 'doctor') {
+        specialtyGroup.classList.add('visible');
+        specialtyInput.setAttribute('required', 'required');
+      } else {
+        specialtyGroup.classList.remove('visible');
+        specialtyInput.removeAttribute('required');
+        specialtyInput.value = '';
+      }
+    });
+
+    // Handle Form Submit
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Reset alerts
+      alertBox.style.display = 'none';
+      alertBox.className = 'alert';
+      
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const phone = document.getElementById('phone').value;
+      const role = roleSelect.value;
+      const specialty = specialtyInput.value;
+
+      try {
+        // Register the user
+        await signup(name, email, password, role, phone, specialty);
+        
+        // Register success, show loading and auto-login
+        alertBox.textContent = 'Account created successfully! Logging you in...';
+        alertBox.classList.add('alert-success');
+        alertBox.style.display = 'block';
+        
+        // Auto-login after brief delay for smooth UX
+        setTimeout(async () => {
+          try {
+            await login(email, password);
+          } catch (loginErr) {
+            console.error("Auto login error:", loginErr);
+            window.location.href = 'login.html?registered=true';
+          }
+        }, 1500);
+        
+      } catch (err) {
+        alertBox.textContent = err.message || 'Registration failed. Please try again.';
+        alertBox.classList.add('alert-error');
+        alertBox.style.display = 'block';
+      }
+    });
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI Decision Support. All clinical trials and data are fully anonymized. For research use only.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta">
+        <a href="signup.html" class="btn btn-secondary">Sign up</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login Form Page -->
+  <main class="auth-page">
+    <div class="card auth-card">
+      <div class="auth-header">
+        <h2>Welcome Back</h2>
+        <p>Log in to access your NeuroScan AI clinical portal</p>
+      </div>
+
+      <!-- Alert Message Box -->
+      <div id="alertBox" class="alert"></div>
+
+      <form id="loginForm">
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="doctor@hospital.org" required>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Log In</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="signup.html">Sign up here</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { login } from './js/auth.js';
+
+    const loginForm = document.getElementById('loginForm');
+    const alertBox = document.getElementById('alertBox');
+
+    // Check if redirected from a successful registration
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('registered') === 'true') {
+      alertBox.textContent = 'Account created successfully! Please log in with your credentials.';
+      alertBox.classList.add('alert-success');
+      alertBox.style.display = 'block';
+    } else if (urlParams.get('expired') === 'true') {
+      alertBox.textContent = 'Your session has expired. Please log in again.';
+      alertBox.classList.add('alert-warning');
+      alertBox.style.display = 'block';
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Reset alerts
+      alertBox.style.display = 'none';
+      alertBox.className = 'alert';
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        alertBox.textContent = 'Authenticating...';
+        alertBox.classList.add('alert-success');
+        alertBox.style.display = 'block';
+        
+        await login(email, password);
+      } catch (err) {
+        alertBox.textContent = err.message || 'Login failed. Please verify your credentials.';
+        alertBox.classList.add('alert-error');
+        alertBox.style.display = 'block';
+      }
+    });
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI Decision Support. All clinical trials and data are fully anonymized. For research use only.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <!-- Load Chart.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta" style="display: flex; align-items: center; gap: 16px;">
+        <span class="role-badge" style="background-color: #fee2e2; color: #ef4444; border-color: rgba(239, 68, 68, 0.2)">Admin</span>
+        <button id="btnLogout" class="btn btn-outline">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <main class="container dashboard-layout">
+    <div class="dashboard-header">
+      <div>
+        <h2 id="welcomeTitle">Welcome, Administrator</h2>
+        <p>System management, security audit logging, and role administration panel</p>
+      </div>
+    </div>
+
+    <!-- Admin Profile Box -->
+    <div class="welcome-box card" style="margin-bottom: 30px;">
+      <h3>Administrator Profile Information</h3>
+      <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div>
+          <strong style="color: var(--navy);">Email Address:</strong>
+          <p id="userEmail" class="mono" style="margin-top: 4px;">Loading email...</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Access Level:</strong>
+          <p style="margin-top: 4px; font-weight: 600; color: #ef4444;">Super Administrator</p>
+        </div>
+        <div>
+          <strong style="color: var(--navy);">Portal Registration:</strong>
+          <p id="userCreated" style="margin-top: 4px;">Loading date...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert" style="display: none; margin-bottom: 24px;"></div>
+
+    <!-- Admin Metrics Stats Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card card-primary">
+        <div class="metric-card-title">Total Registered Users</div>
+        <div class="metric-card-value" id="statUsersCount">0</div>
+        <div class="metric-card-subtext">Clinical accounts active</div>
+      </div>
+      <div class="metric-card card-success">
+        <div class="metric-card-title">Total Platform Scans</div>
+        <div class="metric-card-value" id="statTotalScans">0</div>
+        <div class="metric-card-subtext">AI diagnostics run</div>
+      </div>
+      <div class="metric-card card-warning">
+        <div class="metric-card-title">Security Logging</div>
+        <div class="metric-card-value">Active</div>
+        <div class="metric-card-subtext">Audit events captured</div>
+      </div>
+    </div>
+
+    <!-- User Management Table & Search -->
+    <h3 style="margin-bottom: 16px; color: var(--navy); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">User Account Administration</h3>
+    
+    <div class="filter-bar">
+      <div class="filter-input-group">
+        <label for="searchUser">Search User Name or Email</label>
+        <input type="text" id="searchUser" class="filter-control" placeholder="Search by name or email (e.g. House)...">
+      </div>
+      <div class="filter-input-group" style="max-width: 200px;">
+        <label for="filterRole">Filter by Role</label>
+        <select id="filterRole" class="filter-control">
+          <option value="">All Roles</option>
+          <option value="patient">Patient</option>
+          <option value="doctor">Doctor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="table-clinical" id="usersTable">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>System Role (Edit)</th>
+            <th>Created Date</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">
+              Loading system users...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Analytics Charts -->
+    <h3 style="margin-top: 40px; margin-bottom: 16px; color: var(--navy); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Platform Demographics & Metrics</h3>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Users by Role</h3>
+        <div class="chart-wrapper">
+          <canvas id="roleChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>All-Time Predictions by Class</h3>
+        <div class="chart-wrapper">
+          <canvas id="classChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI. All clinical data are fully anonymized. For research use only.</p>
+      <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 8px; font-style: italic;">
+        Disclaimer: This AI-assisted prediction is a decision-support aid only and must be manually verified by a licensed clinician.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Include Admin Scripting Module -->
+  <script type="module" src="js/dashboard-admin.js"></script>
+
+</body>
+</html>

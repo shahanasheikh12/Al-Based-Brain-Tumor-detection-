@@ -1,0 +1,64 @@
+# ── Python / Backend ─────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment & Secrets ─────────────────────────────────────────────────────
+.env
+*.env.local
+
+# ── Database files ────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+test_temp.db
+test_auth_temp.db
+
+# ── AI Model weights (large binary files — download/train separately) ─────────
+neuroscan-backend/app/ai/models/*.h5
+neuroscan-backend/app/ai/models/*.keras
+neuroscan-backend/app/ai/models/*.pb
+
+# ── Uploaded scan files & generated PDFs (runtime data) ──────────────────────
+neuroscan-backend/uploads/
+
+# ── Test / Coverage artifacts ─────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── IDE / Editor ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── OS files ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Node (if added later) ─────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*

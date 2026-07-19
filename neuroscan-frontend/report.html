@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic Scan Report — NeuroScan AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/upload.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-cta" style="display: flex; align-items: center; gap: 16px;">
+        <span id="roleBadge" class="role-badge">Patient Portal</span>
+        <a id="dashboardLink" href="#" class="btn btn-secondary">Dashboard</a>
+        <button id="btnLogout" class="btn btn-outline">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container upload-layout" style="padding-top: 30px; padding-bottom: 50px;">
+    <div class="page-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <a id="backLink" href="#" class="back-link">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to Dashboard
+        </a>
+        <h2 style="margin-top: 12px;">Clinical Diagnostic Report</h2>
+        <p>Official AI prediction & radiologist verification assessment</p>
+      </div>
+      <div style="display: flex; gap: 10px;" class="btn-print-hide">
+        <button id="btnPrint" class="btn btn-outline">
+          <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print Report
+        </button>
+        <button id="btnGenerateReport" class="btn btn-primary" style="display: none;">
+          Generate PDF
+        </button>
+        <a id="btnDownloadReport" class="btn btn-primary" href="#" target="_blank" style="display: none;">
+          Download PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert" style="display: none; margin-bottom: 20px;"></div>
+
+    <!-- Loading Placeholder -->
+    <div id="loadingPanel" class="card" style="text-align: center; padding: 50px 0;">
+      <div class="spinner"></div>
+      <h3 style="margin-top: 16px; color: var(--navy);">Fetching Report Details...</h3>
+      <p>Reading prediction matrices and clinician assessments.</p>
+    </div>
+
+    <!-- Report Details (Initially Hidden) -->
+    <div id="reportCard" class="card" style="display: none;">
+      
+      <!-- Patient / Case Meta Block -->
+      <div class="welcome-box" style="margin-bottom: 30px; border-bottom: 1.5px solid var(--border-color); padding-bottom: 24px;">
+        <h3 style="color: var(--navy); font-size: 1.125rem;">Case Metadata</h3>
+        <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+          <div>
+            <strong style="color: var(--navy);">Prediction ID:</strong>
+            <p id="metaPredictionId" class="mono" style="margin-top: 4px;">Loading...</p>
+          </div>
+          <div>
+            <strong style="color: var(--navy);">Patient Reference:</strong>
+            <p id="metaPatientId" style="margin-top: 4px; font-weight: 600;">Loading...</p>
+          </div>
+          <div>
+            <strong style="color: var(--navy);">Upload Timestamp:</strong>
+            <p id="metaCreated" style="margin-top: 4px;">Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Findings Section -->
+      <div class="results-header" style="border-bottom: none; padding-bottom: 0;">
+        <div>
+          <h3 style="color: var(--navy); font-size: 1.125rem;">AI Computational Findings</h3>
+          <p style="margin-top: 4px; font-size: 0.875rem;">Raw predictions executed by the deep learning diagnostic model</p>
+        </div>
+        <span id="predictedBadge" class="badge">Loading...</span>
+      </div>
+
+      <div class="metrics-grid" style="margin-top: 16px; margin-bottom: 24px;">
+        <div class="metric-box">
+          <strong style="color: var(--navy); font-size: 0.875rem;">Model Classifier Confidence:</strong>
+          <div class="confidence-container" style="display: flex; align-items: center; gap: 16px; margin-top: 8px;">
+            <div class="progress-bar-container" style="flex: 1; height: 16px; background-color: var(--border-color); border-radius: 99px; overflow: hidden;">
+              <div id="confidenceProgress" class="progress-bar" style="width: 0%; height: 100%; background-color: var(--teal); transition: width 0.3s ease;"></div>
+            </div>
+            <span id="confidenceText" class="mono" style="font-weight: 700; color: var(--navy); font-size: 1rem; min-width: 50px;">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-View Image Toggles -->
+      <div class="tab-group" style="margin-top: 24px;">
+        <button class="tab-btn active" data-tab="original">Original Scan</button>
+        <button class="tab-btn" data-tab="segmentation" id="btnTabSegmentation">Tumor Segmentation</button>
+        <button class="tab-btn" data-tab="heatmap">AI Heatmap (Grad-CAM)</button>
+      </div>
+
+      <!-- Viewer Image Frame -->
+      <div class="viewer-container" style="margin-top: 16px;">
+        <img id="viewerImage" src="" alt="Diagnostic scan view layer">
+      </div>
+
+      <!-- Radiologist Override / Assessment Review Card -->
+      <div style="margin-top: 40px; padding: 24px; background-color: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--border-radius);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <h3 style="color: var(--navy); font-size: 1.125rem; margin-bottom: 0;">Neuroradiologist Clinical Verdict</h3>
+          <span id="reviewStatusBadge" class="status-pill status-pending" style="font-size: 0.8125rem; padding: 6px 12px;">Pending Radiologist Review</span>
+        </div>
+        
+        <div>
+          <strong style="color: var(--navy); font-size: 0.875rem; display: block; margin-bottom: 6px;">Clinical Assessment Notes:</strong>
+          <p id="reviewNotesText" style="font-style: italic; color: var(--text-color); font-size: 0.9375rem; line-height: 1.6; background: #fff; padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);">
+            No clinical review notes have been submitted for this case file yet.
+          </p>
+        </div>
+      </div>
+
+      <!-- Disclaimer Strip -->
+      <div class="results-actions" style="margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; align-items: center;">
+        <p class="disclaimer-text" style="text-align: right; max-width: 500px;">
+          * Disclaimer: This AI prediction is a clinical decision-support aid only and must be verified by a licensed radiologist.
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Add print-specific CSS rules inline -->
+  <style>
+    @media print {
+      body { background-color: #fff; color: #000; }
+      nav, .btn-print-hide, .tab-group, .back-link { display: none !important; }
+      .upload-layout { padding: 0 !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .viewer-container { background-color: #fff !important; border: none !important; padding: 0 !important; }
+      .viewer-container img { border: 1px solid #000 !important; box-shadow: none !important; }
+    }
+  </style>
+
+  <!-- Import page guards and setup links -->
+  <script type="module">
+    import { protectPage, logout } from './js/auth.js';
+    
+    const user = await protectPage(['patient', 'doctor']);
+    if (user) {
+        const badge = document.getElementById("roleBadge");
+        const dashboardLink = document.getElementById("dashboardLink");
+        const backLink = document.getElementById("backLink");
+        
+        if (user.role === 'doctor') {
+            badge.textContent = "Radiologist Portal";
+            dashboardLink.href = "doctor-dashboard.html";
+            backLink.href = "doctor-dashboard.html";
+        } else {
+            badge.textContent = "Patient Portal";
+            dashboardLink.href = "patient-dashboard.html";
+            backLink.href = "patient-dashboard.html";
+        }
+    }
+    
+    document.getElementById("btnLogout").addEventListener("click", logout);
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+  </script>
+
+  <!-- Footer -->
+  <footer class="btn-print-hide">
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI. All clinical data are fully anonymized. For research use only.</p>
+      <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 8px; font-style: italic;">
+        Disclaimer: This AI-assisted prediction is a decision-support aid only and must be manually verified by a licensed clinician.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Load report controller -->
+  <script type="module" src="js/report.js"></script>
+
+</body>
+</html>

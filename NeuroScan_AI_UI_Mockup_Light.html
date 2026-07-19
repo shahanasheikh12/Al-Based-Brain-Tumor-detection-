@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroScan AI — Design Preview (Light)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --surface-2: #EEF2F7;
+    --border: #DDE3EC;
+    --text: #16233B;
+    --muted: #66748C;
+    --teal: #0C9C93;
+    --teal-deep: #076860;
+    --teal-dim: #E6F7F5;
+    --coral: #E14F42;
+    --amber: #C4790B;
+    --green: #15803D;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .display{ font-family:'Space Grotesk', sans-serif; }
+
+  /* subtle scan-grid background texture */
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(12,156,147,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(12,156,147,0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  nav{
+    position: sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 48px;
+    background: rgba(245,247,250,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{
+    width:30px; height:30px; border-radius:7px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+    position:relative;
+  }
+  .logo-mark::after{
+    content:"";
+    position:absolute; inset:8px;
+    border: 1.5px solid var(--bg);
+    border-radius:3px;
+  }
+  .logo-text{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:19px; letter-spacing:0.2px;}
+  .logo-text span{ color: var(--teal); }
+  .navlinks{ display:flex; gap:36px; align-items:center; }
+  .navlinks a{ color: var(--muted); text-decoration:none; font-size:14px; font-weight:500; transition:.2s; }
+  .navlinks a:hover{ color: var(--text); }
+  .navcta{ display:flex; gap:12px; }
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:14px;
+    padding: 10px 20px; border-radius: 7px; border:1px solid transparent;
+    cursor:pointer; transition:.15s ease; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-ghost{ background:transparent; border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover{ border-color: var(--teal); }
+  .btn-solid{ background: var(--teal); color:#052823; }
+  .btn-solid:hover{ background:#0B857D; transform: translateY(-1px); }
+
+  section{ position:relative; z-index:1; padding: 90px 48px; }
+  .container{ max-width:1180px; margin:0 auto; }
+
+  /* HERO */
+  .hero{ padding-top: 70px; padding-bottom: 60px; }
+  .hero-grid{ display:grid; grid-template-columns: 1.05fr 0.95fr; gap:60px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:1.5px;
+    color: var(--teal); text-transform:uppercase; margin-bottom:22px;
+  }
+  .eyebrow::before{ content:""; width:7px; height:7px; border-radius:50%; background: var(--teal); box-shadow:0 0 10px var(--teal); }
+  h1{
+    font-family:'Space Grotesk', sans-serif; font-weight:700;
+    font-size: 50px; line-height:1.08; letter-spacing:-0.5px; margin-bottom:22px;
+  }
+  h1 .accent{ color: var(--teal); }
+  .hero-sub{ color: var(--muted); font-size:17px; max-width:480px; margin-bottom:34px; }
+  .hero-actions{ display:flex; gap:14px; margin-bottom:40px; }
+  .btn-lg{ padding:14px 26px; font-size:15px; }
+  .disclaimer-strip{
+    display:flex; gap:10px; align-items:flex-start;
+    background: rgba(245,185,66,0.07); border:1px solid rgba(245,185,66,0.25);
+    border-radius: 8px; padding: 12px 16px; max-width:520px;
+  }
+  .disclaimer-strip .ic{ color: var(--amber); font-size:16px; margin-top:1px;}
+  .disclaimer-strip p{ font-size:12.5px; color: #8A5A0B; line-height:1.5; }
+
+  /* scan viewer signature element */
+  .viewer{
+    position:relative;
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 20px 50px -18px rgba(22,35,59,0.18);
+  }
+  .viewer-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .viewer-head .id{ font-family:'IBM Plex Mono', monospace; font-size:11px; color: var(--muted); }
+  .rec-dot{ display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--coral); }
+  .rec-dot::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--coral); animation: pulse 1.5s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .scan-frame{
+    position:relative; border-radius:8px; overflow:hidden;
+    aspect-ratio: 4/3.1; background:#050810;
+    border:1px solid var(--border);
+  }
+  .scan-frame svg{ width:100%; height:100%; display:block; }
+  .corner{ position:absolute; width:20px; height:20px; border-color: var(--teal); opacity:0.8; }
+  .corner.tl{ top:8px; left:8px; border-top:2px solid; border-left:2px solid; }
+  .corner.tr{ top:8px; right:8px; border-top:2px solid; border-right:2px solid; }
+  .corner.bl{ bottom:8px; left:8px; border-bottom:2px solid; border-left:2px solid; }
+  .corner.br{ bottom:8px; right:8px; border-bottom:2px solid; border-right:2px solid; }
+  .scanline{
+    position:absolute; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    box-shadow: 0 0 12px var(--teal);
+    animation: scan 3.2s ease-in-out infinite;
+    opacity:0.7;
+  }
+  @keyframes scan{ 0%{ top:4%; } 50%{ top:94%; } 100%{ top:4%; } }
+
+  .layer-toggle{
+    display:flex; gap:6px; margin-top:14px; background: var(--bg); padding:4px; border-radius:8px; border:1px solid var(--border);
+  }
+  .layer-toggle button{
+    flex:1; background:transparent; border:none; color: var(--muted);
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; padding:9px 6px; border-radius:6px;
+    cursor:pointer; transition:.15s; letter-spacing:0.3px;
+  }
+  .layer-toggle button.active{ background: var(--surface-2); color: var(--teal); }
+
+  .readout{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .readout-box{ background: var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+  .readout-box .label{ font-size:10.5px; color: var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; font-family:'IBM Plex Mono',monospace;}
+  .readout-box .value{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; }
+  .value.tumor{ color: var(--coral); }
+  .conf-bar{ height:5px; background: var(--surface-2); border-radius:4px; margin-top:8px; overflow:hidden; }
+  .conf-fill{ height:100%; width:0%; background: linear-gradient(90deg, var(--teal-deep), var(--teal)); border-radius:4px; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+
+  /* SECTION HEADERS */
+  .section-head{ margin-bottom:46px; max-width:640px; }
+  .section-head .eyebrow{ margin-bottom:14px; }
+  .section-head h2{ font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:700; margin-bottom:12px; letter-spacing:-0.3px; }
+  .section-head p{ color: var(--muted); font-size:15.5px; }
+
+  /* PIPELINE */
+  .pipeline{ display:grid; grid-template-columns: repeat(4,1fr); gap:16px; }
+  .pipe-card{
+    background: var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:22px 20px; position:relative;
+  }
+  .pipe-card .num{ font-family:'IBM Plex Mono',monospace; color: var(--teal); font-size:12px; margin-bottom:14px; }
+  .pipe-card h3{ font-family:'Space Grotesk',sans-serif; font-size:16px; margin-bottom:8px; }
+  .pipe-card p{ color: var(--muted); font-size:13px; line-height:1.5; }
+  .pipe-arrow{ position:absolute; top:24px; right:-13px; color: var(--border); font-size:18px; z-index:2; }
+  .pipe-card:last-child .pipe-arrow{ display:none; }
+
+  /* CLASS BADGES DEMO */
+  .badges-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; }
+  .badge{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:9px 16px; border-radius:20px;
+    border:1px solid; display:inline-flex; align-items:center; gap:8px;
+  }
+  .badge::before{ content:""; width:7px; height:7px; border-radius:50%; }
+  .badge.notumor{ color: var(--green); border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.07); }
+  .badge.notumor::before{ background: var(--green); }
+  .badge.glioma{ color: var(--coral); border-color: rgba(255,107,91,0.35); background: rgba(255,107,91,0.07); }
+  .badge.glioma::before{ background: var(--coral); }
+  .badge.meningioma{ color: var(--amber); border-color: rgba(245,185,66,0.35); background: rgba(245,185,66,0.07); }
+  .badge.meningioma::before{ background: var(--amber); }
+  .badge.pituitary{ color:#6D42D9; border-color: rgba(109,66,217,0.3); background: rgba(109,66,217,0.07); }
+  .badge.pituitary::before{ background:#6D42D9; }
+
+  /* DASHBOARD PREVIEW */
+  .dash-wrap{
+    background: var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden;
+  }
+  .dash-topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 22px; border-bottom:1px solid var(--border); background: var(--surface-2);
+  }
+  .dash-topbar .role{ font-family:'IBM Plex Mono',monospace; font-size:11px; color: var(--teal); border:1px solid var(--teal); background: var(--teal-dim); padding:4px 10px; border-radius:20px; }
+  .dash-body{ display:grid; grid-template-columns: 2fr 1fr; }
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color: var(--muted); text-transform:uppercase; letter-spacing:0.8px; padding:14px 22px; border-bottom:1px solid var(--border); }
+  td{ padding:14px 22px; border-bottom:1px solid var(--border); font-size:13.5px; }
+  tr:last-child td{ border-bottom:none; }
+  .status{ font-family:'IBM Plex Mono',monospace; font-size:11px; padding:4px 10px; border-radius:20px; }
+  .status.pending{ color: var(--amber); background: rgba(245,185,66,0.1); }
+  .status.confirmed{ color: var(--green); background: rgba(74,222,128,0.1); }
+  .side-panel{ padding:22px; border-left:1px solid var(--border); }
+  .stat{ margin-bottom:22px; }
+  .stat .n{ font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; }
+  .stat .l{ font-size:12px; color: var(--muted); margin-top:2px; }
+  .mini-bars{ display:flex; align-items:flex-end; gap:8px; height:70px; margin-top:16px; }
+  .mini-bars .bar{ flex:1; background: linear-gradient(180deg, var(--teal), var(--teal-deep)); border-radius:3px 3px 0 0; opacity:0.85; }
+
+  footer{ padding: 40px 48px; border-top:1px solid var(--border); text-align:center; }
+  footer p{ color: var(--muted); font-size:12px; font-family:'IBM Plex Mono',monospace; }
+
+  @media (max-width: 900px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .pipeline{ grid-template-columns:1fr 1fr; }
+    .dash-body{ grid-template-columns:1fr; }
+    .side-panel{ border-left:none; border-top:1px solid var(--border); }
+    nav{ padding:16px 20px; } section{ padding:60px 20px; }
+    h1{ font-size:36px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <div class="logo-text">Neuro<span>Scan</span> AI</div>
+  </div>
+  <div class="navlinks">
+    <a href="#pipeline">How it works</a>
+    <a href="#viewer">Scan Viewer</a>
+    <a href="#dashboard">Dashboards</a>
+  </div>
+  <div class="navcta">
+    <a class="btn btn-ghost" href="#">Log in</a>
+    <a class="btn btn-solid" href="#">Sign up</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">Clinical Decision Support</div>
+      <h1>Read the scan.<br>See what the <span class="accent">AI sees.</span></h1>
+      <p class="hero-sub">EfficientNetB0 classification, U-Net tumor segmentation, and Grad-CAM explainability — in one upload. Built to assist radiologists, never to replace them.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid btn-lg" href="#viewer">Try the scan viewer ↓</a>
+        <a class="btn btn-ghost btn-lg" href="#pipeline">See the pipeline</a>
+      </div>
+      <div class="disclaimer-strip">
+        <span class="ic">⚠</span>
+        <p>NeuroScan AI is a decision-support tool. Every prediction must be verified by a licensed radiologist before any clinical action is taken.</p>
+      </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <div class="viewer-head">
+        <span class="id mono">SCAN_ID · MRI-0417-AX</span>
+        <span class="rec-dot">LIVE INFERENCE</span>
+      </div>
+      <div class="scan-frame" id="scanFrame">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="scanline"></div>
+        <!-- layered SVG "MRI" views -->
+        <svg id="viewOriginal" viewBox="0 0 300 232" style="position:absolute;inset:0;">
+          <rect width="300" height="232" fill="#050810"/>
+          <ellipse cx="150" cy="116" rx="98" ry="92" fill="#0d1626" stroke="#1c2942" stroke-width="2"/>
+          <ellipse cx="150" cy="116" rx="78" ry="74" fill="#101c30"/>
+          <path d="M150 45 Q170 90 150 116 Q130 145 150 187" stroke="#1c2942" stroke-width="2" fill="none"/>
+          <ellipse cx="150" cy="118" rx="55" ry="52" fill="#131f36"/>
+          <ellipse cx="182" cy="100" rx="16" ry="13" fill="#233450" opacity="0.8"/>
+        </svg>
+        <svg id="viewSeg" viewBox="0 0 300 232" style="position:absolute;inset:0; display:none;">
+          <rect width="300" height="232" fill="#050810"/>
+          <ellipse cx="150" cy="116" rx="98" ry="92" fill="#0d1626" stroke="#1c2942" stroke-width="2"/>
+          <ellipse cx="150" cy="116" rx="78" ry="74" fill="#101c30"/>
+          <ellipse cx="150" cy="118" rx="55" ry="52" fill="#131f36"/>
+          <ellipse cx="182" cy="100" rx="17" ry="14" fill="none" stroke="#FF6B5B" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <ellipse cx="182" cy="100" rx="16" ry="13" fill="#FF6B5B" opacity="0.22"/>
+        </svg>
+        <svg id="viewHeat" viewBox="0 0 300 232" style="position:absolute;inset:0; display:none;">
+          <rect width="300" height="232" fill="#050810"/>
+          <ellipse cx="150" cy="116" rx="98" ry="92" fill="#0d1626" stroke="#1c2942" stroke-width="2"/>
+          <ellipse cx="150" cy="116" rx="78" ry="74" fill="#101c30"/>
+          <defs>
+            <radialGradient id="heat" cx="182" cy="100" r="45" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFEA6B" stop-opacity="0.95"/>
+              <stop offset="35%" stop-color="#FF6B5B" stop-opacity="0.75"/>
+              <stop offset="70%" stop-color="#7A2FE0" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#2FE0C8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="150" cy="118" rx="55" ry="52" fill="#131f36"/>
+          <circle cx="182" cy="100" r="45" fill="url(#heat)"/>
+        </svg>
+      </div>
+      <div class="layer-toggle">
+        <button class="active" onclick="showLayer('viewOriginal', this)">ORIGINAL</button>
+        <button onclick="showLayer('viewSeg', this)">SEGMENTATION</button>
+        <button onclick="showLayer('viewHeat', this)">GRAD-CAM</button>
+      </div>
+      <div class="readout">
+        <div class="readout-box">
+          <div class="label">Predicted Class</div>
+          <div class="value tumor">Glioma</div>
+        </div>
+        <div class="readout-box">
+          <div class="label">Confidence</div>
+          <div class="value mono" id="confVal">0%</div>
+          <div class="conf-bar"><div class="conf-fill" id="confFill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Pipeline</div>
+      <h2>Four models, one upload</h2>
+      <p>Every scan moves through the same deterministic pipeline — no black box, every step surfaced to the reviewing doctor.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipe-card">
+        <div class="num">01 / PREPROCESS</div>
+        <h3>Normalize &amp; clean</h3>
+        <p>OpenCV resizes to 224×224, denoises, and converts DICOM slices to a model-ready array.</p>
+        <div class="pipe-arrow">→</div>
+      </div>
+      <div class="pipe-card">
+        <div class="num">02 / CLASSIFY</div>
+        <h3>EfficientNetB0</h3>
+        <p>Predicts No Tumor, Glioma, Meningioma, or Pituitary with a calibrated confidence score.</p>
+        <div class="pipe-arrow">→</div>
+      </div>
+      <div class="pipe-card">
+        <div class="num">03 / SEGMENT</div>
+        <h3>U-Net mask</h3>
+        <p>Traces the exact tumor boundary pixel-by-pixel when a tumor class is detected.</p>
+        <div class="pipe-arrow">→</div>
+      </div>
+      <div class="pipe-card">
+        <div class="num">04 / EXPLAIN</div>
+        <h3>Grad-CAM</h3>
+        <p>Renders a heatmap of exactly what the classifier weighted most in reaching its prediction.</p>
+      </div>
+    </div>
+
+    <div class="badges-row">
+      <span class="badge notumor">No Tumor</span>
+      <span class="badge glioma">Glioma</span>
+      <span class="badge meningioma">Meningioma</span>
+      <span class="badge pituitary">Pituitary</span>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Doctor Dashboard</div>
+      <h2>Built for triage, not just display</h2>
+      <p>Doctors review a queue of AI-flagged scans, confirm or override each prediction, and track class distribution over time.</p>
+    </div>
+
+    <div class="dash-wrap">
+      <div class="dash-topbar">
+        <div class="logo" style="gap:8px;"><div class="logo-mark" style="width:20px;height:20px;"></div><span style="font-family:'Space Grotesk';font-weight:600;font-size:14px;">Review Queue</span></div>
+        <span class="role">DR. SHAHANA K.</span>
+      </div>
+      <div class="dash-body">
+        <div>
+          <table>
+            <thead><tr><th>Patient</th><th>Predicted Class</th><th>Confidence</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Rohan Deshmukh</td><td><span class="badge glioma" style="padding:4px 10px;">Glioma</span></td><td class="mono">91.4%</td><td><span class="status pending">pending</span></td></tr>
+              <tr><td>Aditi Verma</td><td><span class="badge notumor" style="padding:4px 10px;">No Tumor</span></td><td class="mono">97.2%</td><td><span class="status confirmed">confirmed</span></td></tr>
+              <tr><td>Imran Sheikh</td><td><span class="badge meningioma" style="padding:4px 10px;">Meningioma</span></td><td class="mono">84.0%</td><td><span class="status pending">pending</span></td></tr>
+              <tr><td>Priya Nair</td><td><span class="badge pituitary" style="padding:4px 10px;">Pituitary</span></td><td class="mono">88.7%</td><td><span class="status confirmed">confirmed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="side-panel">
+          <div class="stat"><div class="n">312</div><div class="l">Scans this month</div></div>
+          <div class="stat"><div class="n">96.1%</div><div class="l">Avg. classifier confidence</div></div>
+          <div class="l" style="margin-bottom:8px;">Class distribution</div>
+          <div class="mini-bars">
+            <div class="bar" style="height:40%;"></div>
+            <div class="bar" style="height:85%;"></div>
+            <div class="bar" style="height:55%;"></div>
+            <div class="bar" style="height:65%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>NEUROSCAN AI — DECISION SUPPORT SYSTEM · NOT A DIAGNOSTIC AUTHORITY · FINAL YEAR ENGINEERING PROJECT</p>
+</footer>
+
+<script>
+  function showLayer(id, btn){
+    document.querySelectorAll('.scan-frame svg').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+    document.querySelectorAll('.layer-toggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  // animate confidence readout on load
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      document.getElementById('confFill').style.width = '91%';
+      let v = 0;
+      const el = document.getElementById('confVal');
+      const iv = setInterval(() => {
+        v += 3;
+        if(v >= 91){ v = 91; clearInterval(iv); }
+        el.textContent = v + '%';
+      }, 30);
+    }, 300);
+  });
+</script>
+
+</body>
+</html>

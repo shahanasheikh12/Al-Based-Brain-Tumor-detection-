@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# NeuroScan AI – render.yaml
+# Infrastructure-as-code for Render.com deployment.
+# Docs: https://render.com/docs/infrastructure-as-code
+# ─────────────────────────────────────────────────────────────────────────────
+
+databases:
+  # Managed PostgreSQL database
+  - name: neuroscan-db
+    databaseName: neuroscan_ai
+    user: neuroscan
+    plan: free          # Upgrade to 'starter' or higher for production
+
+services:
+  # ── FastAPI Backend Web Service ───────────────────────────────────────────────
+  - type: web
+    name: neuroscan-backend
+    runtime: docker
+    dockerfilePath: ./neuroscan-backend/Dockerfile
+    dockerContext: ./neuroscan-backend
+    plan: free          # Upgrade for more RAM (TF inference benefits from >= 2 GB)
+    region: oregon
+    branch: main
+    autoDeploy: true
+
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: neuroscan-db
+          property: connectionString
+
+      - key: JWT_SECRET_KEY
+        generateValue: true   # Render auto-generates a secure random value
+
+      - key: JWT_ALGORITHM
+        value: HS256
+
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+
+      - key: UPLOAD_DIR
+        value: uploads
+
+      - key: ALLOWED_ORIGINS
+        value: "https://your-frontend.netlify.app,https://your-frontend.vercel.app"
+
+    # Persistent disk for uploaded scan images and generated PDF reports
+    disk:
+      name: neuroscan-uploads
+      mountPath: /app/uploads
+      sizeGB: 5           # Increase as scan volume grows

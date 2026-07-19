@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroScan AI — Brain Tumor Decision Support</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Inline additions to make the mock viewer look extremely premium with our new color palette */
+    .viewer {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .viewer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .viewer-head .id {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .rec-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--error);
+      font-weight: 600;
+    }
+    .rec-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--error);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .scan-frame {
+      position: relative;
+      border-radius: var(--border-radius-sm);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: #0B0F19;
+      border: 1px solid var(--navy-light);
+    }
+    .scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      box-shadow: 0 0 12px var(--teal);
+      animation: scan 3.2s ease-in-out infinite;
+      opacity: 0.7;
+    }
+    @keyframes scan {
+      0% { top: 4%; }
+      50% { top: 94%; }
+      100% { top: 4%; }
+    }
+    .viewer-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .readout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .readout-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-sm);
+      padding: 12px;
+    }
+    .readout-box .label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .readout-box .value {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+    .value.tumor {
+      color: var(--error);
+    }
+    .layer-toggle {
+      display: flex;
+      gap: 6px;
+      margin-top: 16px;
+      background: var(--bg-color);
+      padding: 4px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .layer-toggle button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .layer-toggle button.active {
+      background: var(--surface-color);
+      color: var(--teal);
+      box-shadow: var(--shadow);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Neuro<span>Scan</span> AI</div>
+      </a>
+      <div class="nav-links">
+        <a href="#about">Clinical Focus</a>
+        <a href="#pipeline">Inference Pipeline</a>
+        <a href="#viewer">Mock Viewer</a>
+      </div>
+      <div class="nav-cta" id="navAuthCta">
+        <!-- Will be dynamically updated if logged in -->
+        <a href="login.html" class="btn btn-secondary">Log in</a>
+        <a href="signup.html" class="btn btn-primary">Sign up</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="container hero" id="about">
+    <div class="hero-content">
+      <div class="eyebrow">Clinical Decision Support</div>
+      <h1>Deep Learning Assisted<br>Brain Tumor Classification & Segmentation</h1>
+      <p>
+        NeuroScan AI delivers rapid classification (EfficientNetB0) and precise tumor boundaries (U-Net) with integrated Grad-CAM explainability directly within a clinical radiologist's workflow.
+      </p>
+      
+      <!-- Disclaimer strip -->
+      <div class="disclaimer-strip">
+        <span class="disclaimer-icon">⚠️</span>
+        <div class="disclaimer-text">
+          <strong>Clinical Decision Support Disclaimer:</strong> NeuroScan AI is an investigative research tool designed to provide a secondary evaluation. It does not replace professional diagnostic imaging reviews, clinical judgements, or a licensed radiologist's diagnosis.
+        </div>
+      </div>
+      
+      <div class="hero-actions">
+        <a href="signup.html" class="btn btn-primary">Get Started</a>
+        <a href="#viewer" class="btn btn-secondary">Interactive Preview</a>
+      </div>
+    </div>
+
+    <!-- Interactive Mockup Scan Viewer -->
+    <div class="viewer" id="viewer">
+      <div class="viewer-head">
+        <span class="id">PATIENT_ID: MRI-0982-AX</span>
+        <span class="rec-dot">DEMO SCAN</span>
+      </div>
+      <div class="scan-frame">
+        <div class="scanline"></div>
+        
+        <!-- Original Scan Layer -->
+        <svg id="viewOriginal" class="viewer-svg" viewBox="0 0 300 230">
+          <ellipse cx="150" cy="115" rx="85" ry="75" fill="#131B2E" stroke="#1E293B" stroke-width="2"/>
+          <ellipse cx="150" cy="115" rx="70" ry="60" fill="#17223D"/>
+          <ellipse cx="155" cy="100" rx="35" ry="30" fill="#2E7D9A" opacity="0.15"/>
+          <ellipse cx="160" cy="95" rx="20" ry="18" fill="#FFFFFF" opacity="0.12"/>
+          <path d="M150 45 Q160 115 150 185" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+        </svg>
+        
+        <!-- Segmentation Layer -->
+        <svg id="viewSeg" class="viewer-svg" viewBox="0 0 300 230" style="display: none;">
+          <ellipse cx="150" cy="115" rx="85" ry="75" fill="#131B2E" stroke="#1E293B" stroke-width="2"/>
+          <ellipse cx="150" cy="115" rx="70" ry="60" fill="#17223D"/>
+          <ellipse cx="155" cy="100" rx="35" ry="30" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 3"/>
+          <ellipse cx="155" cy="100" rx="33" ry="28" fill="#EF4444" opacity="0.3"/>
+          <path d="M150 45 Q160 115 150 185" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+        </svg>
+        
+        <!-- Grad-CAM Layer -->
+        <svg id="viewHeat" class="viewer-svg" viewBox="0 0 300 230" style="display: none;">
+          <defs>
+            <radialGradient id="heatGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#EF4444" stop-opacity="0.8"/>
+              <stop offset="40%" stop-color="#F59E0B" stop-opacity="0.6"/>
+              <stop offset="70%" stop-color="#10B981" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#2E7D9A" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="150" cy="115" rx="85" ry="75" fill="#131B2E" stroke="#1E293B" stroke-width="2"/>
+          <ellipse cx="150" cy="115" rx="70" ry="60" fill="#17223D"/>
+          <circle cx="155" cy="100" r="50" fill="url(#heatGrad)"/>
+          <path d="M150 45 Q160 115 150 185" stroke="#1E293B" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      
+      <div class="layer-toggle">
+        <button id="btnOriginal" class="active">Original T2-MRI</button>
+        <button id="btnSeg">U-Net Segment</button>
+        <button id="btnHeat">Grad-CAM Heatmap</button>
+      </div>
+      
+      <div class="readout">
+        <div class="readout-box">
+          <div class="label">Inference Class</div>
+          <div class="value tumor" id="classVal">Glioma (Detected)</div>
+        </div>
+        <div class="readout-box">
+          <div class="label">Confidence</div>
+          <div class="value" id="confVal">98.4%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive script for mock layers -->
+  <script>
+    const btnOriginal = document.getElementById('btnOriginal');
+    const btnSeg = document.getElementById('btnSeg');
+    const btnHeat = document.getElementById('btnHeat');
+    
+    const viewOriginal = document.getElementById('viewOriginal');
+    const viewSeg = document.getElementById('viewSeg');
+    const viewHeat = document.getElementById('viewHeat');
+    
+    const classVal = document.getElementById('classVal');
+    const confVal = document.getElementById('confVal');
+    
+    function setLayer(activeBtn, activeView, className, confidence) {
+      // Toggle buttons
+      [btnOriginal, btnSeg, btnHeat].forEach(btn => btn.classList.remove('active'));
+      activeBtn.classList.add('active');
+      
+      // Toggle SVGs
+      [viewOriginal, viewSeg, viewHeat].forEach(view => view.style.display = 'none');
+      activeView.style.display = 'block';
+      
+      classVal.textContent = className;
+      confVal.textContent = confidence;
+    }
+    
+    btnOriginal.addEventListener('click', () => setLayer(btnOriginal, viewOriginal, 'Glioma (Detected)', '98.4%'));
+    btnSeg.addEventListener('click', () => setLayer(btnSeg, viewSeg, 'U-Net Outline', 'Dice: 0.89'));
+    btnHeat.addEventListener('click', () => setLayer(btnHeat, viewHeat, 'Conv5_3 Features', 'Grad-CAM'));
+  </script>
+
+  <!-- Dynamic Nav Authentication update -->
+  <script type="module">
+    import { apiFetch } from './js/api.js';
+    import { redirectByRole, logout } from './js/auth.js';
+
+    const token = localStorage.getItem('token');
+    if (token) {
+      const container = document.getElementById('navAuthCta');
+      apiFetch('/auth/me')
+        .then(user => {
+          if (user) {
+            container.innerHTML = `
+              <button id="btnDashboard" class="btn btn-secondary">Go to Dashboard</button>
+              <button id="btnLogout" class="btn btn-outline">Log out</button>
+            `;
+            document.getElementById('btnDashboard').addEventListener('click', () => redirectByRole(user.role));
+            document.getElementById('btnLogout').addEventListener('click', logout);
+          }
+        })
+        .catch(err => {
+          console.warn("Auto-login checks failed:", err);
+          localStorage.removeItem('token');
+        });
+    }
+  </script>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 NeuroScan AI Decision Support. All clinical trials and data are fully anonymized. For research use only.</p>
+    </div>
+  </footer>
+</body>
+</html>

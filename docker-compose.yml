@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# NeuroScan AI – docker-compose.yml (local development)
+# Spins up PostgreSQL 15 + the FastAPI backend in one command:
+#   docker compose up --build
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL 15 ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: neuroscan_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: neuroscan
+      POSTGRES_PASSWORD: neuroscan_dev_password
+      POSTGRES_DB: neuroscan_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuroscan -d neuroscan_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Backend ───────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./neuroscan-backend
+      dockerfile: Dockerfile
+    container_name: neuroscan_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://neuroscan:neuroscan_dev_password@db:5432/neuroscan_ai
+      JWT_SECRET_KEY: local_dev_secret_change_in_production
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      UPLOAD_DIR: uploads
+      ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:5500"
+    volumes:
+      # Mount uploads directory so files persist between container restarts
+      - ./neuroscan-backend/uploads:/app/uploads
+      # Mount AI model weights so they don't need to be re-downloaded
+      - ./neuroscan-backend/app/ai/models:/app/app/ai/models
+
+volumes:
+  postgres_data:
+    driver: local
